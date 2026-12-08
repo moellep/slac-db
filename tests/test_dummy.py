@@ -58,6 +58,42 @@ def test_dev_cameras(reset_db):
                 'py_type': int,
                 'cs_address': '13SIM1:cam1:SizeY',
             },
+            'orient_x': {
+                'device_name': 'DEV_CAMERA',
+                'accessor_name': 'orient_x',
+                'py_type': int,
+                'cs_address': '13SIM1:X_ORIENT',
+            },
+            'orient_y': {
+                'device_name': 'DEV_CAMERA',
+                'accessor_name': 'orient_y',
+                'py_type': int,
+                'cs_address': '13SIM1:Y_ORIENT',
+            },
+            'ref_rate': {
+                'device_name': 'DEV_CAMERA',
+                'accessor_name': 'ref_rate',
+                'py_type': int,
+                'cs_address': '13SIM1:cam1:ArrayRate_RBV',
+            },
+            'ref_rate_vme': {
+                'device_name': 'DEV_CAMERA',
+                'accessor_name': 'ref_rate_vme',
+                'py_type': int,
+                'cs_address': '13SIM1:FRAME_RATE',
+            },
+            'resolution': {
+                'device_name': 'DEV_CAMERA',
+                'accessor_name': 'resolution',
+                'py_type': int,
+                'cs_address': '13SIM1:RESOLUTION',
+            },
+            'sys_type': {
+                'device_name': 'DEV_CAMERA',
+                'accessor_name': 'sys_type',
+                'py_type': int,
+                'cs_address': '13SIM1:SYS_TYPE',
+            },
         },
     }
     slac_db.device._meta = None

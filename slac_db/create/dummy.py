@@ -61,5 +61,18 @@ class _Parser(PKDict):
                 meta_type="float",
             )
         ]
-        self.accessor_meta = list(_dev_camera_accessors(name, ()))
+        self.accessor_meta = list(
+            _dev_camera_accessors(
+                name,
+                # screen accessors (slac_devices.screen.Screen)
+                (
+                    ("orient_x", "13SIM1:X_ORIENT", "int"),
+                    ("orient_y", "13SIM1:Y_ORIENT", "int"),
+                    ("ref_rate", "13SIM1:cam1:ArrayRate_RBV", "int"),
+                    ("ref_rate_vme", "13SIM1:FRAME_RATE", "int"),
+                    ("resolution", "13SIM1:RESOLUTION", "int"),
+                    ("sys_type", "13SIM1:SYS_TYPE", "int"),
+                ),
+            )
+        )
         self.address_meta = self.accessor_meta
