@@ -96,4 +96,17 @@ def test_dev_cameras(reset_db):
             },
         },
     }
+    m = slac_db.device.build_device("DEV_MAGNET")
+    assert m.l_eff == 0.108
+    assert m.accessor.ctrl.py_type == int
+    assert m.accessor.bdes.cs_address == "TEST:MAGNET:BDES"
+    assert sorted(m.accessor) == [
+        "bact",
+        "bcon",
+        "bctrl",
+        "bdes",
+        "bmax",
+        "bmin",
+        "ctrl",
+    ]
     slac_db.device._meta = None
