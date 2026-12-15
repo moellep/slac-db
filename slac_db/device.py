@@ -19,6 +19,7 @@ _PY_TYPES = PKDict(
         "float": float,
         "int": int,
         "numpy.ndarray": numpy.ndarray,
+        "str": str,
     }
 )
 
@@ -699,6 +700,8 @@ def _init_db(location=None):
             accessor_name="str 64 primary_key",
             py_type="str 64",
             cs_address="str 64",
+            # served only over Channel Access (package_data/ca_only.yaml)
+            ca_only="bool",
         ),
     )
     _meta = pykern.sql_db.Meta(uri=uri, schema=schema)

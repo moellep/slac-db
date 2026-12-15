@@ -1,3 +1,5 @@
+import csv
+import fnmatch
 import itertools
 
 import yaml
@@ -10,6 +12,9 @@ import slac_db.element_tables
 import slac_db.io
 
 _ACCESSOR_YAML = slac_db.config.package_data().joinpath("accessor_names.yaml")
+_CA_ONLY_YAML = slac_db.config.package_data().joinpath("ca_only.yaml")
+# PVs clients use that have no Oracle element, e.g. timing reservation
+_SUPPLEMENTAL_CSV = slac_db.config.package_data().joinpath("supplemental_pvs.csv")
 _DELIM = ":"
 _MAGNET_META = (("effective length (m)", "l_eff"),)
 _TCAV_META = (
@@ -73,6 +78,8 @@ class _Parser:
         ]
         self.address_meta = _flatten(self._address_meta(r, a) for r, a in addresses)
         self.accessor_meta = _flatten(self._accessor_meta(r, a) for r, a in addresses)
+        self._add_supplemental()
+        self._set_ca_only(self.accessor_meta)
 
 
     def _accessor_meta(self, row, addresses):
@@ -134,6 +141,57 @@ class _Parser:
         rv = list(_build_accessors(device, d_type, cs_name))
         matched = {a.accessor_name for a in rv}
         return rv + list(_build_overrides(device, override, matched))
+
+    def _add_supplemental(self):
+        """Add devices and accessors from supplemental_pvs.csv
+
+        One row per accessor. The devices have no beampath and no area YAML.
+
+        Raises:
+            ValueError: a device is also an Oracle element, its rows disagree,
+                or an address isn't in the directory service
+        """
+        seen = {d.device_name for d in self.devices}
+        new = PKDict()
+        with open(_SUPPLEMENTAL_CSV, newline="") as f:
+            for r in csv.DictReader(f):
+                if r["device_name"] in seen:
+                    raise ValueError(
+                        f"device={r['device_name']} in {_SUPPLEMENTAL_CSV.name}"
+                        + " is already an Oracle element"
+                    )
+                if not slac_db.directory_service.verify_address(r["cs_address"]):
+                    raise ValueError(
+                        f"cs_address={r['cs_address']} in {_SUPPLEMENTAL_CSV.name}"
+                        + " is not in the directory service"
+                    )
+                d = PKDict(
+                    device_name=r["device_name"],
+                    area=r["area"],
+                    device_type=r["device_type"],
+                    cs_name=r["cs_name"],
+                    is_active=True,
+                )
+                if new.pksetdefault(d.device_name, d)[d.device_name] != d:
+                    raise ValueError(
+                        f"device={d.device_name} in {_SUPPLEMENTAL_CSV.name}"
+                        + " has rows that disagree"
+                    )
+                a = PKDict(
+                    device_name=d.device_name,
+                    accessor_name=r["accessor_name"],
+                    cs_address=r["cs_address"],
+                    py_type=r["py_type"],
+                )
+                self.accessor_meta.append(a)
+                self.address_meta.append(
+                    PKDict(device_name=a.device_name, cs_address=a.cs_address)
+                )
+        self.devices.extend(new.values())
+        a = {x.area for x in self.areas}
+        self.areas.extend(
+            PKDict(area=x) for x in sorted({d.area for d in new.values()} - a)
+        )
 
     def _address_meta(self, row, addresses):
         """Rows connecting a device name to each of its addresses."""
@@ -221,6 +279,26 @@ class _Parser:
             else:
                 device_yaml.update(slac_db.io.read_dict(f))
         return area_yaml, device_yaml
+
+    def _set_ca_only(self, accessors):
+        """Set ca_only on each accessor: true if its address matches a
+        pattern in ca_only.yaml
+
+        Raises:
+            ValueError: a pattern matches no accessor
+        """
+        for a in accessors:
+            a.ca_only = False
+        for p in slac_db.io.read_dict(_CA_ONLY_YAML):
+            m = [
+                a for a in accessors if fnmatch.fnmatchcase(a.cs_address, p["pattern"])
+            ]
+            if not m:
+                raise ValueError(
+                    f"pattern={p['pattern']} in {_CA_ONLY_YAML.name} matches no accessor"
+                )
+            for a in m:
+                a.ca_only = True
 
 
 def _flatten(iterables):

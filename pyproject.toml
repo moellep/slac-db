@@ -15,7 +15,6 @@ classifiers = [
 ]
 dependencies = [
     "numpy",
-    "pyepics",
     "pykern",
     "pyyaml",
     "SQLAlchemy",

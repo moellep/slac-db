@@ -18,8 +18,15 @@ class _Parser(PKDict):
             for x in accessors:
                 yield PKDict(
                     zip(
-                        ("device_name", "accessor_name", "cs_address", "py_type"),
-                        (name,) + x,
+                        (
+                            "device_name",
+                            "accessor_name",
+                            "cs_address",
+                            "py_type",
+                            "ca_only",
+                        ),
+                        # ca_only defaults to False
+                        (name,) + x + (False,) * (4 - len(x)),
                     ),
                 )
 
@@ -60,16 +67,17 @@ class _Parser(PKDict):
                 ("n_bits", "13SIM1:cam1:N_OF_BITS", "int"),
                 ("n_col", "13SIM1:cam1:SizeX", "int"),
                 ("n_row", "13SIM1:cam1:SizeY", "int"),
-                # screen accessors (slac_devices.screen.Screen)
+                # screen accessors (slac_devices.element.screen.Screen)
                 ("orient_x", "13SIM1:X_ORIENT", "int"),
                 ("orient_y", "13SIM1:Y_ORIENT", "int"),
                 ("ref_rate", "13SIM1:cam1:ArrayRate_RBV", "int"),
-                ("ref_rate_vme", "13SIM1:FRAME_RATE", "int"),
+                # ca_only
+                ("ref_rate_vme", "13SIM1:FRAME_RATE", "int", True),
                 ("resolution", "13SIM1:RESOLUTION", "int"),
                 ("sys_type", "13SIM1:SYS_TYPE", "int"),
             ),
         )
-        # magnet accessors (slac_devices.magnet.Magnet)
+        # magnet accessors (slac_devices.element.magnet.Magnet)
         _device(
             "DEV_MAGNET",
             "QUAD",

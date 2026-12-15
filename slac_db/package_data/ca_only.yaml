@@ -1,0 +1,34 @@
+# PVs served only over Channel Access. Clients use CA for an accessor whose
+# cs_address matches an entry here, and PVA for every other accessor; there is
+# no fallback to CA at run time.
+#
+# Each pattern is matched against accessor cs_addresses with
+# fnmatch.fnmatchcase (*, ?, [...]). A pattern that matches no accessor fails
+# the device db build, so stale entries are found when it's regenerated.
+#
+# Source: pva_support_probe.py (slacwire benchmarking/) through the read-only
+# gateway, 2026-12-08. To be confirmed on production by SLAC.
+
+- pattern: "PMT:LI29:150:QDCRAW"
+  reason: CA only (probe)
+- pattern: "PMT:LTUH:756:QDCRAW"
+  reason: CA only (probe)
+- pattern: "PMT:LTUH:820:QDCRAW"
+  reason: CA only (probe)
+- pattern: "BPMS:*"
+  reason: >-
+    PVA answers RPC only (probably AIDA-PVA), no get or monitor. Seen for
+    WS28144's 20 BPMs; assumed for every BPM until checked on production.
+# supplemental_pvs.csv
+- pattern: "IOC:BSY0:MP01:BYKIK_RATE"
+  reason: CA only (probe)
+- pattern: "IOC:BSY0:MP01:BYKIKS_RATE"
+  reason: CA only (probe)
+- pattern: "IOC:IN20:EV01:EDEFAVAIL"
+  reason: CA only (probe)
+- pattern: "SIOC:SYS0:AL00:MODE"
+  reason: >-
+    CA only (probe); PVA get times out on the production gateway, CA reads a
+    stringin "Network Environment" (2026-12-12)
+- pattern: "SIOC:SYS0:AL00:TOD"
+  reason: CA only (probe)
