@@ -11,7 +11,9 @@ from collections.abc import Iterable
 import slac_db.config
 
 _meta = None
-_db_path = slac_db.config.package_data().joinpath("device.sqlite3")
+_PROD_DB = slac_db.config.package_data().joinpath("device.sqlite3")
+#: see `use_db`
+_db_path = _PROD_DB
 
 _PY_TYPES = PKDict(
     {
@@ -529,22 +531,58 @@ def get_all_device_beampaths(device):
         ]
 
 
-def recreate(parser):
+def recreate(parser, location=None):
     """Rebuilds the device database.
-    Fails if a connection has already been made.
+
+    Without ``location``, rebuilds the selected database, which fails
+    if a connection has already been made. With ``location``, writes
+    a new database there and leaves the connection alone.
 
     Args:
-        Parser object with attribute 'device_address_meta' for row data.
+        parser (object): has an attribute per table with row data
+        location (str or Path): database to write [selected database]
     """
-    if _meta:
-        raise AssertionError(
-            "Database connnection already initialized. " + "Restart Python interpreter."
-        )
     if not hasattr(parser, "address_meta"):
         raise AssertionError("Parser is missing attribute 'address_meta'. ")
-    if os.path.exists(_device_db_location()):
-        os.remove(_device_db_location())
-    _Inserter(parser)
+    if location is None:
+        if _meta:
+            raise AssertionError(
+                "Database connnection already initialized. "
+                + "Restart Python interpreter."
+            )
+        location = _device_db_location()
+    if os.path.exists(location):
+        os.remove(location)
+    m = _new_meta(location)
+    try:
+        _Inserter(parser, m)
+    finally:
+        m._engine.dispose()
+
+
+def use_db(location=None, dev_devices=()):
+    """Select the database for subsequent calls
+
+    Args:
+        location (str or Path): database file, "dev" for the dev database
+            (see `slac_db.create.dev`), or None for production [None]
+        dev_devices (Iterable): dev device YAML files added to the dev
+            database [()]
+    """
+    global _meta, _db_path
+
+    if location is None:
+        location = _PROD_DB
+    if str(location) == "dev":
+        import slac_db.create.dev
+
+        location = slac_db.create.dev.cached_db(dev_devices)
+    elif dev_devices:
+        raise ValueError(f"dev_devices requires location=dev not {location}")
+    if _meta:
+        _meta._engine.dispose()
+    _meta = None
+    _db_path = location
 
 
 def upstream_devices(device_type, required_accessor, beampath, end_device):
@@ -623,8 +661,8 @@ def _device_meta(device, meta, select):
 class _Inserter:
     """Inserts rows into sqllite database."""
 
-    def __init__(self, parser):
-        with _session() as s:
+    def __init__(self, parser, meta):
+        with meta.session() as s:
             self._bulk_insert(
                 s,
                 PKDict(
@@ -661,9 +699,14 @@ def _init_db(location=None):
        _meta: wrapper that holds sqlalchemy metadata.
     """
     global _meta
-    if location is None:
-        location = _device_db_location()
-    uri = _db_type_prefix(location)
+    _meta = _new_meta(_device_db_location() if location is None else location)
+
+
+def _device_db_location():
+    return str(_db_path)
+
+
+def _new_meta(location):
     schema = PKDict(
         areas=PKDict(
             area="str 64 primary_key",
@@ -707,11 +750,7 @@ def _init_db(location=None):
             ca_only="bool",
         ),
     )
-    _meta = pykern.sql_db.Meta(uri=uri, schema=schema)
-
-
-def _device_db_location():
-    return str(_db_path)
+    return pykern.sql_db.Meta(uri=_db_type_prefix(str(location)), schema=schema)
 
 
 def _session():

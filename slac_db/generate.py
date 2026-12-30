@@ -387,9 +387,11 @@ class YAMLGenerator:
             "N_OF_COL": "n_col",
             "N_OF_ROW": "n_row",
             # AD Cameras
+            "Acquire": "acquire",
             "Image:ArrayData": "image",
-            "Image:ArraySize0_RBV": "n_row",
-            "Image:ArraySize1_RBV": "n_col",
+            # dimension 0 is x (columns, varies fastest), 1 is y (rows)
+            "Image:ArraySize0_RBV": "n_col",
+            "Image:ArraySize1_RBV": "n_row",
             # Unique PVs
             "N_OF_BITS": "n_bits",
             "RESOLUTION": None,
@@ -405,6 +407,9 @@ class YAMLGenerator:
             "TGT_LAMP_PWR": "lamp_power",
             "X_ORIENT": "orient_x",
             "Y_ORIENT": "orient_y",
+            # reticle center (pixels), set by profmon calibration
+            "X_RTCL_CTR": "center_x",
+            "Y_RTCL_CTR": "center_y",
         }
         basic_screen_data = self.extract_devices(
             area=area,

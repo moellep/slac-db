@@ -114,6 +114,9 @@ LCAV:
     name: rf_enable
     py_type: float
 PROF:
+  Acquire:
+    name: acquire
+    py_type: int
   ArrayRate_RBV:
     name: ref_rate
     py_type: int
@@ -138,11 +141,12 @@ PROF:
   Image:ArrayData:
     name: image
     py_type: numpy.ndarray
+  # areaDetector: dimension 0 is x (columns, varies fastest), 1 is y (rows)
   Image:ArraySize0_RBV:
-    name: n_row
+    name: n_col
     py_type: int
   Image:ArraySize1_RBV:
-    name: n_col
+    name: n_row
     py_type: int
   N_OF_BITS:
     name: n_bits
@@ -158,7 +162,7 @@ PROF:
     py_type: int
   RESOLUTION:
     name: resolution
-    py_type: int
+    py_type: float
   SYS_TYPE:
     name: sys_type
     py_type: int
@@ -171,9 +175,15 @@ PROF:
   X_ORIENT:
     name: orient_x
     py_type: int
+  X_RTCL_CTR:
+    name: center_x
+    py_type: float
   Y_ORIENT:
     name: orient_y
     py_type: int
+  Y_RTCL_CTR:
+    name: center_y
+    py_type: float
 WIRE:
   BEAMRATE:
     name: beam_rate

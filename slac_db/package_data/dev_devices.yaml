@@ -1,0 +1,42 @@
+# Dev devices, always in the dev database (see slac_db.create.dev).
+#
+# Clients add their own files with use_db(dev_devices=...); a device
+# name may only be defined once.
+beampaths:
+  DEV_BEAM_PATH: [DEV_AREA]
+devices:
+  # ADSimDetector (13SIM1:cam1) with screen PVs
+  DEV_CAMERA:
+    area: DEV_AREA
+    device_type: PROF
+    cs_name: 13SIM1
+    meta:
+      sum_l_meters: 0.614
+    accessors:
+      acquire: {cs_address: "13SIM1:cam1:Acquire", py_type: int}
+      image: {cs_address: "13SIM1:image1:ArrayData", py_type: numpy.ndarray}
+      n_bits: {cs_address: "13SIM1:cam1:N_OF_BITS", py_type: int}
+      n_col: {cs_address: "13SIM1:cam1:SizeX", py_type: int}
+      n_row: {cs_address: "13SIM1:cam1:SizeY", py_type: int}
+      orient_x: {cs_address: "13SIM1:X_ORIENT", py_type: int}
+      orient_y: {cs_address: "13SIM1:Y_ORIENT", py_type: int}
+      ref_rate: {cs_address: "13SIM1:cam1:ArrayRate_RBV", py_type: int}
+      ref_rate_vme: {cs_address: "13SIM1:FRAME_RATE", py_type: int, ca_only: true}
+      resolution: {cs_address: "13SIM1:RESOLUTION", py_type: float}
+      sys_type: {cs_address: "13SIM1:SYS_TYPE", py_type: int}
+  # magnet (slac_devices.element.magnet.Magnet)
+  DEV_MAGNET:
+    area: DEV_AREA
+    device_type: QUAD
+    cs_name: TEST:MAGNET
+    meta:
+      l_eff: 0.108
+      sum_l_meters: 1.5
+    accessors:
+      bact: {cs_address: "TEST:MAGNET:BACT", py_type: float}
+      bcon: {cs_address: "TEST:MAGNET:BCON", py_type: float}
+      bctrl: {cs_address: "TEST:MAGNET:BCTRL", py_type: float}
+      bdes: {cs_address: "TEST:MAGNET:BDES", py_type: float}
+      bmax: {cs_address: "TEST:MAGNET:BMAX", py_type: float}
+      bmin: {cs_address: "TEST:MAGNET:BMIN", py_type: float}
+      ctrl: {cs_address: "TEST:MAGNET:CTRL", py_type: int}

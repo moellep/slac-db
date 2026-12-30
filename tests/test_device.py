@@ -90,3 +90,10 @@ def test_many_devices():
     for name, device in d3.items():
         assert device == slac_db.device.build_one_device(name)
 
+
+
+def test_image_size_accessors():
+    """areaDetector dimension 0 is x (columns), as profmon_grab reads it"""
+    a = slac_db.device.build_device("OTR11").accessor
+    assert a.n_col.cs_address.endswith(":Image:ArraySize0_RBV")
+    assert a.n_row.cs_address.endswith(":Image:ArraySize1_RBV")
